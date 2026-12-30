@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | SmartCare</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .dashboard {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #0001;
+        }
+
+        .card h3 {
+            color: #0879c9;
+            font-size: 28px;
+            margin: 8px 0;
+        }
+
+        .table-box {
+            overflow-x: auto;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        button {
+            padding: 7px 10px;
+            margin: 2px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .confirm {
+            background: #0879c9;
+            color: white;
+        }
+
+        .cancel {
+            background: #d9534f;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>SmartCare Hospital - Admin</h2>
+    <a href="login.html">Logout</a>
+</header>
+
+<main class="dashboard">
+
+    <h1>Admin Dashboard</h1>
+    <p>Monitor hospital appointments and their status.</p>
+
+    <section class="stats">
+        <div class="card">
+            <p>Total Appointments</p>
+            <h3 id="total">0</h3>
+        </div>
+
+        <div class="card">
+            <p>Pending</p>
+            <h3 id="pending">0</h3>
+        </div>
+
+        <div class="card">
+            <p>Confirmed</p>
+            <h3 id="confirmed">0</h3>
+        </div>
+
+        <div class="card">
+            <p>Completed</p>
+            <h3 id="completed">0</h3>
+        </div>
+    </section>
+
+    <h2>All Appointments</h2>
+
+    <div class="table-box">
+        <table>
+            <thead>
+                <tr>
+                    <th>Token</th>
+                    <th>Patient</th>
+                    <th>Department</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="appointmentList"></tbody>
+        </table>
+    </div>
+
+    <br>
+    <button class="confirm" onclick="loadAppointments()">Refresh Data</button>
+
+</main>
+
+<script>
+    function loadAppointments() {
+        const appointments =
+            JSON.parse(localStorage.getItem("appointments")) || [];
+
+        document.getElementById("total").textContent =
+            appointments.length;
+
+        document.getElementById("pending").textContent =
+            appointments.filter(a => a.status === "Pending").length;
+
+        document.getElementById("confirmed").textContent =
+            appointments.filter(a => a.status === "Confirmed").length;
+
+        document.getElementById("completed").textContent =
+            appointments.filter(a => a.status === "Completed").length;
+
+        const list = document.getElementById("appointmentList");
+        list.replaceChildren();
+
+        if (appointments.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+            cell.colSpan = 7;
+            cell.textContent = "No appointments found.";
+            row.appendChild(cell);
+            list.appendChild(row);
+            return;
+        }
+
+        appointments.forEach((a, index) => {
+            const row = document.createElement("tr");
+
+            [
+                a.token || "-",
+                a.name || "-",
+                a.department || "-",
+                a.date || "-",
+                a.time || "-",
+                a.status || "Pending"
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+
+            const confirmButton = document.createElement("button");
+            confirmButton.textContent = "Confirm";
+            confirmButton.className = "confirm";
+            confirmButton.onclick = () => updateStatus(index, "Confirmed");
+
+            const cancelButton = document.createElement("button");
+            cancelButton.textContent = "Cancel";
+            cancelButton.className = "cancel";
+            cancelButton.onclick = () => updateStatus(index, "Cancelled");
+
+            actionCell.append(confirmButton, cancelButton);
+            row.appendChild(actionCell);
+            list.appendChild(row);
+        });
+    }
+
+    function updateStatus(index, status) {
+        const appointments =
+            JSON.parse(localStorage.getItem("appointments")) || [];
+
+        if (!appointments[index]) return;
+
+        appointments[index].status = status;
+
+        localStorage.setItem(
+            "appointments",
+            JSON.stringify(appointments)
+        );
+
+        loadAppointments();
+    }
+
+    loadAppointments();
+</script>
+
+</body>
+</html>
