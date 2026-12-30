@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Appointment | SmartCare</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.booking-box {
+    max-width: 550px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.booking-box h1 {
+    color: #0879c9;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.booking-box input,
+.booking-box select {
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.booking-box button {
+    width: 100%;
+    background: #0879c9;
+    color: white;
+    margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="booking-box">
+
+<h1>Book Your Appointment</h1>
+
+<form id="bookingForm">
+
+<input type="text" id="patientName"
+placeholder="Patient Full Name" required>
+
+<input type="tel" id="phone"
+placeholder="Mobile Number" pattern="[0-9]{10}" required>
+
+<select id="department" required>
+<option value="">Select Department</option>
+<option>General Medicine</option>
+<option>Cardiology</option>
+<option>Orthopaedics</option>
+<option>Paediatrics</option>
+<option>Dermatology</option>
+<option>Neurology</option>
+</select>
+
+<select id="doctor" required>
+<option value="">Select Doctor</option>
+<option>Dr. Arun Kumar</option>
+<option>Dr. Priya Sharma</option>
+<option>Dr. Rahul Shetty</option>
+<option>Dr. Sneha Rao</option>
+</select>
+
+<input type="date" id="date" required>
+
+<select id="time" required>
+<option value="">Select Time</option>
+<option>09:00 AM</option>
+<option>10:00 AM</option>
+<option>11:00 AM</option>
+<option>12:00 PM</option>
+<option>02:00 PM</option>
+<option>03:00 PM</option>
+<option>04:00 PM</option>
+</select>
+
+<button type="submit">Confirm Appointment</button>
+
+</form>
+
+<br>
+
+<a href="patient-dashboard.html">Back to Dashboard</a>
+
+</div>
+
+<script>
+const dateInput = document.getElementById("date");
+
+const today = new Date();
+const localDate = new Date(
+    today.getTime() - today.getTimezoneOffset() * 60000
+).toISOString().split("T")[0];
+
+dateInput.min = localDate;
+
+document.getElementById("bookingForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const appointment = {
+        name: document.getElementById("patientName").value,
+        phone: document.getElementById("phone").value,
+        department: document.getElementById("department").value,
+        doctor: document.getElementById("doctor").value,
+        date: document.getElementById("date").value,
+        time: document.getElementById("time").value
+    };
+
+    let bookings = JSON.parse(
+        localStorage.getItem("appointments") || "[]"
+    );
+
+    appointment.token = "SC" + (bookings.length + 1);
+    appointment.status = "Pending";
+
+    bookings.push(appointment);
+
+    localStorage.setItem(
+        "appointments",
+        JSON.stringify(bookings)
+    );
+
+    alert(
+        "Appointment submitted successfully!\nYour Token: " +
+        appointment.token
+    );
+
+    window.location.href = "patient-dashboard.html";
+
+});
+</script>
+
+</body>
+</html>
