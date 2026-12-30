@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Receptionist Dashboard | SmartCare</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+.dashboard {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.welcome {
+    background: #0879c9;
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+}
+
+.stats {
+    display: flex;
+    gap: 15px;
+    margin: 25px 0;
+    flex-wrap: wrap;
+}
+
+.stat-card {
+    background: white;
+    padding: 20px;
+    flex: 1;
+    min-width: 150px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px #ddd;
+}
+
+.stat-card h2 {
+    color: #0879c9;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #0879c9;
+    color: white;
+}
+
+.action {
+    background: #0879c9;
+    color: white;
+    padding: 8px;
+    margin: 3px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>SmartCare Hospital</h2>
+    <button onclick="location.href='login.html'">Logout</button>
+</header>
+
+<div class="dashboard">
+
+    <div class="welcome">
+        <h1>Receptionist Dashboard</h1>
+        <p>Manage hospital appointments and patients.</p>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h3>Total Bookings</h3>
+            <h2 id="total">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending</h3>
+            <h2 id="pending">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Confirmed</h3>
+            <h2 id="confirmed">0</h2>
+        </div>
+
+    </div>
+
+    <h2>Patient Appointment Records</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Token</th>
+                <th>Patient</th>
+                <th>Department</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="appointmentList"></tbody>
+    </table>
+
+</div>
+
+<script>
+
+function loadAppointments() {
+
+    let bookings = JSON.parse(
+        localStorage.getItem("appointments") || "[]"
+    );
+
+    let pending = 0;
+    let confirmed = 0;
+
+    const table = document.getElementById("appointmentList");
+
+    table.innerHTML = "";
+
+    bookings.forEach((appointment, index) => {
+
+        if (appointment.status === "Pending") pending++;
+        if (appointment.status === "Confirmed") confirmed++;
+
+        const row = document.createElement("tr");
+
+        [
+            appointment.token,
+            appointment.name,
+            appointment.department,
+            appointment.date,
+            appointment.time,
+            appointment.status
+        ].forEach(value => {
+
+            const cell = document.createElement("td");
+            cell.textContent = value || "";
+            row.appendChild(cell);
+
+        });
+
+        const actionCell = document.createElement("td");
+
+        const button = document.createElement("button");
+
+        button.className = "action";
+
+        button.textContent = "Confirm";
+
+        button.onclick = function() {
+
+            if (bookings[index].status === "Completed") {
+                alert("This appointment is already completed.");
+                return;
+            }
+
+            bookings[index].status = "Confirmed";
+
+            localStorage.setItem(
+                "appointments",
+                JSON.stringify(bookings)
+            );
+
+            loadAppointments();
+
+        };
+
+        actionCell.appendChild(button);
+        row.appendChild(actionCell);
+
+        table.appendChild(row);
+
+    });
+
+    document.getElementById("total").textContent = bookings.length;
+    document.getElementById("pending").textContent = pending;
+    document.getElementById("confirmed").textContent = confirmed;
+
+}
+
+loadAppointments();
+
+</script>
+
+</body>
+</html>
