@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - SmartCare Hospital</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .login-container {
+            max-width: 450px;
+            margin: 60px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .login-container h1 {
+            color: #0879c9;
+            margin-bottom: 15px;
+        }
+
+        .login-container p {
+            margin-bottom: 25px;
+        }
+
+        .login-container select,
+        .login-container input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .login-container button {
+            width: 100%;
+            background: #0879c9;
+            color: white;
+            margin-top: 15px;
+        }
+
+        .login-container a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #0879c9;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <h1>SmartCare Hospital</h1>
+
+        <p>Login to your account</p>
+
+        <form onsubmit="loginUser(event)">
+
+            <select id="role" required>
+                <option value="">Select User Type</option>
+                <option value="patient">Patient</option>
+                <option value="doctor">Doctor</option>
+                <option value="receptionist">Receptionist</option>
+                <option value="admin">Administrator</option>
+            </select>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter Email"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter Password"
+                required
+            >
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <a href="index.html">Back to Home</a>
+
+    </div>
+
+    <script>
+        function loginUser(event) {
+            event.preventDefault();
+
+            alert("Login system will be connected to the database in the next development stage.");
+        }
+    </script>
+
+</body>
+</html>
