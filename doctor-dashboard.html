@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Dashboard | SmartCare</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.dashboard {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.welcome {
+    background: #0879c9;
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #0879c9;
+    color: white;
+}
+
+.action {
+    background: #0879c9;
+    color: white;
+    padding: 8px 12px;
+    margin: 3px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>SmartCare Hospital</h2>
+    <button onclick="location.href='login.html'">
+        Logout
+    </button>
+</header>
+
+<div class="dashboard">
+
+    <div class="welcome">
+        <h1>Doctor Dashboard</h1>
+        <p>Welcome, Doctor!</p>
+    </div>
+
+    <h2>Today's Patient Appointments</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Token</th>
+                <th>Patient</th>
+                <th>Department</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="appointmentList"></tbody>
+
+    </table>
+
+</div>
+
+<script>
+
+function loadAppointments() {
+
+    const bookings = JSON.parse(
+        localStorage.getItem("appointments") || "[]"
+    );
+
+    const table = document.getElementById("appointmentList");
+
+    table.innerHTML = "";
+
+    bookings.forEach((appointment, index) => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            appointment.token,
+            appointment.name,
+            appointment.department,
+            appointment.time,
+            appointment.status
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value || "";
+            row.appendChild(cell);
+        });
+
+        const actionCell = document.createElement("td");
+
+        const button = document.createElement("button");
+
+        button.textContent = "Complete";
+
+        button.className = "action";
+
+        button.onclick = function() {
+
+            bookings[index].status = "Completed";
+
+            localStorage.setItem(
+                "appointments",
+                JSON.stringify(bookings)
+            );
+
+            loadAppointments();
+
+        };
+
+        actionCell.appendChild(button);
+        row.appendChild(actionCell);
+
+        table.appendChild(row);
+
+    });
+
+}
+
+loadAppointments();
+
+</script>
+
+</body>
+</html>
